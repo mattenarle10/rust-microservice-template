@@ -1,55 +1,41 @@
-# rust-microservice-template
+# rust-microservice-template 🦀
 
-This is my personal Rust microservices boilerplate, extracted from production patterns I developed for Go Long (a motorcycle rental platform in the Philippines).
+> **WIP** - extracted from production, still figuring out what else to add
 
-## What's Inside
+My go-to patterns for Rust microservices on AWS Lambda. Got tired of copying the same boilerplate between services so I extracted what actually works.
 
-After building multiple services for Go Long, I realized I kept copying the same patterns:
+## What's in here 🦀
 
-- **Dual-mode auth** - Dev tokens for local testing (`Bearer dev:email@test.com:admin`), real Cognito JWT verification in prod
-- **DynamoDB singleton** - OnceCell pattern so you're not creating clients on every request
-- **Cursor pagination** - Base64-encoded DynamoDB LastEvaluatedKey, works out of the box
-- **CORS helpers** - Because every Lambda needs these
-- **Manual routing** - Lighter than Axum/Actix for Lambda, pattern matching on path/method
+- **Cargo workspace** - monorepo structure, common crate for shared stuff
+- **lambda_http** - lighter than Axum/Actix for Lambda
+- **DynamoDB singleton** - OnceCell pattern, no client recreation per request
+- **Dual-mode auth** - dev tokens for local, Cognito JWT for prod
+- **Cursor pagination** - base64 encoded LastEvaluatedKey, works out of the box
 
-## Structure
-
-```
-rust-microservice-template/
-├── Cargo.toml              # Workspace root
-├── common/                 # Shared utilities
-│   └── src/
-│       ├── auth.rs         # Dual-mode JWT (dev/Cognito)
-│       ├── db.rs           # DynamoDB client singleton
-│       ├── cors.rs         # CORS helpers
-│       ├── health.rs       # Health endpoint
-│       └── pagination.rs   # Cursor pagination
-└── services/
-    └── example/            # Example CRUD service
-        └── src/
-            ├── main.rs
-            ├── handlers/
-            └── models/
-```
-
-## Quick Start
+## Getting started 🦀
 
 ```bash
-# Check it compiles
 cargo check
-
-# Run tests
 cargo test
-
-# Build for Lambda (requires cargo-lambda)
+# or build for lambda
 cargo lambda build --release
 ```
 
-## Auth Modes
+## Structure 🦀
 
-### Dev Mode (default)
+```
+├── common/           # shared utilities
+│   └── src/
+│       ├── auth.rs       # dual-mode JWT
+│       ├── db.rs         # dynamodb singleton
+│       ├── cors.rs
+│       ├── health.rs
+│       └── pagination.rs
+└── services/
+    └── example/      # copy this for new services
+```
 
-Send requests with dev tokens:
+## Dev auth 🦀
 
 ```bash
 curl -H "Authorization: Bearer dev:matt@example.com:user" \
@@ -58,43 +44,12 @@ curl -H "Authorization: Bearer dev:matt@example.com:user" \
 
 Format: `Bearer dev:<email>:<role>`
 
-### Cognito Mode
+## Adding a service 🦀
 
-Set environment variables:
-
-```bash
-AUTH_MODE=cognito
-COGNITO_REGION=ap-southeast-1
-COGNITO_USER_POOL_ID=your-pool-id
-COGNITO_USER_POOL_CLIENT_ID=your-client-id
-```
-
-Then send real JWTs from Cognito.
-
-## Adding a New Service
-
-1. Create `services/your-service/`
-2. Add to workspace members in root `Cargo.toml`
-3. Copy the example service structure
-4. Implement your handlers
-
-## Why These Patterns
-
-| Pattern | Why |
-|---------|-----|
-| OnceCell for clients | Cold starts matter in Lambda. Initialize once, reuse forever |
-| Manual routing | Axum is great but adds weight. Pattern matching is explicit and fast |
-| Dual-mode auth | I got tired of generating test tokens. Dev mode just works |
-| Cursor pagination | Offset pagination doesn't work with DynamoDB. Cursors do |
-
-## Dependencies
-
-- `lambda_http` - AWS Lambda runtime
-- `aws-sdk-dynamodb` - DynamoDB client
-- `jsonwebtoken` - JWT verification
-- `serde` / `serde_json` - Serialization
-- `once_cell` - Lazy statics
+1. Copy `services/example/`
+2. Add to workspace in root `Cargo.toml`
+3. Implement your handlers
 
 ---
 
-Extracted from [Go Long](https://github.com/matthewenarle/go-long) - a motorcycle rental platform I'm building.
+Pairs well with [solidjs-fe-template](https://github.com/matthewenarle/solidjs-fe-template) for admin portals.
